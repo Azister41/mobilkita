@@ -203,20 +203,21 @@ const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
 r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.toneMapping=THREE.ACESFilmicToneMapping;box.prepend(r.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,100);
 scene.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
-cam.position.set(-6,1.2,0);
+cam.position.set(-6.6,1.25,0.45);
 const ctl=new OrbitControls(cam,r.domElement);
-Object.assign(ctl,{autoRotate:false,autoRotateSpeed:1,enableDamping:true,enablePan:false,minDistance:4.5,maxDistance:9,minPolarAngle:.6,maxPolarAngle:1.5});
+Object.assign(ctl,{autoRotate:false,autoRotateSpeed:1,enableDamping:true,enablePan:false,minDistance:4.5,maxDistance:10.5,minPolarAngle:.6,maxPolarAngle:1.5});
 ctl.target.set(0,.6,0);
 const rot=document.getElementById('rot'),label=()=>rot.setAttribute('aria-pressed',ctl.autoRotate);
 rot.onclick=()=>{ctl.autoRotate=!ctl.autoRotate;label()};label();
-const POS={L:[-6,1.2,0],F:[0,1.2,-6],R:[6,1.2,0],B:[0,1.2,6]};
+const POS={L:[-6.6,1.25,0.45],F:[0,1.25,-6.4],R:[6.4,1.25,0.2],B:[0,1.25,6.4]};
 function lihat(v){ctl.autoRotate=false;label();cam.position.set(...POS[v]);document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))}
 let iv=0;document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>lihat(b.dataset.v));
 document.getElementById('prev').onclick=()=>lihat('LFRB'[++iv%4]);
 const cv=document.createElement('canvas');cv.width=cv.height=128;const c2=cv.getContext('2d'),gr=c2.createRadialGradient(64,64,10,64,64,64);
 gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');c2.fillStyle=gr;c2.fillRect(0,0,128,128);
 const bayang=new THREE.Mesh(new THREE.PlaneGeometry(2.8,5.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));
-bayang.rotation.x=-Math.PI/2;scene.add(bayang);
+const bayangTex=new THREE.CanvasTexture(cv);
+bayang.material.map=bayangTex;bayang.rotation.x=-Math.PI/2;scene.add(bayang);
 let kotor=true;const gambarUlang=()=>kotor=true;
 const paint=new THREE.MeshPhysicalMaterial({color:0xf2f2f0,metalness:.4,roughness:.35,clearcoat:1});
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{paint.color.set(b.dataset.c);catMobil.forEach(m=>m.color.set(b.dataset.c));gambarUlang();document.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x==b))});
@@ -233,6 +234,14 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODEL,g=>{const car=g.sc
  car.position.y-=new THREE.Box3().setFromObject(car).min.y;scene.add(car);loader.remove();gambarUlang();
  r.render(scene,cam);DATA[0][8]=r.domElement.toDataURL('image/png');render()},
  p=>{if(p.total)loader.textContent=`Memuat model 3D… ${Math.min(100,Math.round(p.loaded/p.total*100))}%`},cadangan);
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('rina.glb',g=>{
+ const rina=g.scene;
+ rina.position.set(-1.95,0,1.05);
+ rina.rotation.y=-Math.PI/3;
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1),new THREE.MeshBasicMaterial({map:bayangTex,transparent:true,depthWrite:false}));
+ sh.rotation.x=-Math.PI/2;sh.position.y=.005;rina.add(sh);
+ scene.add(rina);gambarUlang();
+},undefined,err=>console.error('Gagal muat rina.glb:',err));
 new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<1.6?40:30;cam.updateProjectionMatrix();gambarUlang()}).observe(box);
 r.setAnimationLoop(()=>{if(ctl.update()||kotor){r.render(scene,cam);kotor=false}});
 }catch(e){loader.textContent='Perangkat ini tidak mendukung tampilan 3D.'}
