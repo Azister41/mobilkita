@@ -1,0 +1,9 @@
+name = "chiyo-ai"
+main = "worker/chiyo-ai.js"
+compatibility_date = "2026-12-31"
+workers_dev = true
+
+# Setelah GitHub Pages tayang, isi ALLOWED_ORIGINS dengan origin Pages-mu,
+# mis. "https://username.github.io", lalu deploy ulang.
+# [vars]
+# ALLOWED_ORIGINS = "https://username.github.io"
