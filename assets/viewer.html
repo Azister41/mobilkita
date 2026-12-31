@@ -659,9 +659,9 @@ const CHIYO_PAYLOAD={"G": [{"v": "xztEOldGgD8TvFQ935l/OxvPij4IaXY/AEAHPgBgAz4AAA
   }
 
   let animTime = 0.0, animBlend = 1.0, lastT = performance.now();
-  // Foto katalog: satu frame khusus tampak samping murni, tanpa Chiyo, putih polos berbayangan, tanpa alas.
+  // Foto katalog: satu frame khusus tampak samping murni, tanpa Chiyo, abu studio berbayangan, tanpa alas.
   let snapRender = false, catalogSnapDone = false;
-  const CATALOG_ENV = { bgTop:[1,1,1], bgBot:[1,1,1], floor:[1,1,1], grid:[1,1,1], amb:0.24, key:[1.0,0.99,0.96], rim:[0.72,0.84,1.0], specScale:0.85 };
+  const CATALOG_ENV = { bgTop:[0.886,0.918,0.949], bgBot:[0.761,0.812,0.867], floor:[0.761,0.812,0.867], grid:[0.761,0.812,0.867], amb:0.24, key:[1.0,0.99,0.96], rim:[0.72,0.84,1.0], specScale:0.85 };
   function drawFrame(now) {
     const dt = Math.min((now - lastT) / 1000, 0.05);
     lastT = now;
