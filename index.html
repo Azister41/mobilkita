@@ -36,14 +36,25 @@ a{color:inherit;text-decoration:none}img,svg{max-width:100%;display:block}[hidde
 section,footer{padding:26px var(--x)}
 h2{font-size:28px;font-weight:700;letter-spacing:-.01em;margin-bottom:16px}h3{font-size:17px;font-weight:700}small{color:var(--mut);display:block}
 button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:18px var(--x)}
+.top{position:relative;z-index:40;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:18px var(--x)}
+.setbtn{border:0;font-weight:700;align-items:center;flex:none}
+body.panel-open{overflow:hidden}
+.setpanel{position:fixed;inset:0;z-index:80;background:#cfd7df;overflow-y:auto;overscroll-behavior:contain;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.setpanel-head{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px var(--x);background:rgba(207,215,223,.94);backdrop-filter:blur(14px);border-bottom:1px solid #fff8}
+.settabs{display:flex;flex-wrap:wrap;gap:7px;flex:1}
+.settabs button{padding:10px 16px;border:0;border-radius:999px;background:var(--card);font-weight:700}
+.settabs button.on{background:var(--ac);color:#fff}
+.setclose{background:var(--card);font-size:16px}
+.setpane{max-width:1120px;margin:0 auto}
+.setpane>section{padding-top:20px}
+@media(prefers-reduced-motion:no-preference){.setpanel{animation:setIn .22s ease}@keyframes setIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
 .logo{font-weight:800;letter-spacing:-.01em;font-size:22px}.logo b{font-weight:500}
 .seg,.right,.views,.rail{display:flex;gap:7px;justify-content:center;align-items:center}
 .seg a,.chip{padding:9px 18px;border-radius:9px;background:var(--card)}.seg a:first-child{background:#bbb}
 .chip{display:flex;gap:6px;font-size:13px}
 .sq{display:inline-grid;place-items:center;width:40px;height:40px;flex:none;border:0;border-radius:10px;background:var(--card)}
 .sq[aria-pressed=true]{background:var(--ac);color:#fff}
-[data-i]>svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
+[data-i]>svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
 h1{font-weight:800;letter-spacing:-.02em;font-size:clamp(32px,4vw,44px);line-height:1.1}
 .cars{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.cars button{padding:9px 18px;border:0;border-radius:9px;background:var(--card);font-weight:700}.cars [aria-pressed=true]{background:var(--ac);color:#fff}
 .sales{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:10px}.sales span{font-size:13px;color:var(--mut);font-weight:600}.sales button{padding:7px 16px;border:0;border-radius:9px;background:var(--card);font-weight:700}.sales [aria-pressed=true]{background:var(--ac);color:#fff}
@@ -138,7 +149,7 @@ input[type=range]{padding:0;background:none;accent-color:var(--ac);height:34px;c
 <header><nav class="top" aria-label="Utama">
 <a class="logo" href="#beranda">Auto<b>Moto</b>Ku</a>
 <div class="seg"><a href="#katalog" data-go="Mobil">Mobil</a><a href="#katalog" data-go="Motor">Motor</a><a href="#jual">Jual</a></div>
-<div class="right"><a class="chip" href="#lokasi" data-i="pin">Lokasi: <b>Langensari, Kab. Semarang</b></a><a class="sq" href="#kontak" aria-label="Kontak" data-i="gear"></a></div>
+<div class="right"><a class="chip" href="#lokasi" data-i="pin">Lokasi: <b>Langensari, Kab. Semarang</b></a><button class="chip setbtn" id="setBtn" type="button" aria-label="Buka pengaturan: simulasi kredit, katalog, cara beli" title="Pengaturan" aria-haspopup="dialog" aria-controls="setPanel" data-i="gear">Pengaturan</button></div>
 </nav></header>
 <main>
 <section class="stage" id="beranda">
@@ -158,6 +169,44 @@ input[type=range]{padding:0;background:none;accent-color:var(--ac);height:34px;c
 <div class="glass"><h3>Metode pembayaran</h3><small>Pilih salah satu</small><label class="pay"><input type="radio" name="pay" value="Kredit" checked>Kredit</label><label class="pay"><input type="radio" name="pay" value="Transfer bank">Transfer bank</label><label class="pay"><input type="radio" name="pay" value="Tunai">Tunai</label></div>
 </section>
 
+<section><h2>Kenapa beli di sini</h2><div class="grid">
+ <div class="glass"><h3>Unit terverifikasi</h3><p>Mesin dan surat diperiksa sebelum dipajang.</p></div>
+ <div class="glass"><h3>Harga transparan</h3><p>Harga tertulis jelas, biaya tambahan diberi tahu di awal.</p></div>
+ <div class="glass"><h3>Kredit mudah</h3><p>Dibantu pengajuan ke perusahaan pembiayaan.</p></div>
+ <div class="glass"><h3>Garansi</h3><p>Garansi mesin sesuai syarat tiap unit.</p></div>
+</div></section>
+
+<section><h2>Kata pembeli</h2><p><small>Contoh testimoni, ganti dengan ulasan asli.</small></p><div class="grid">
+ <blockquote class="glass">“Unitnya sesuai foto, prosesnya cepat.”<br><b>Budi, Tembalang</b></blockquote>
+ <blockquote class="glass">“Dibantu kredit sampai disetujui.”<br><b>Sari, Banyumanik</b></blockquote>
+ <blockquote class="glass">“Motor lama saya laku dengan harga wajar.”<br><b>Andi, Pedurungan</b></blockquote>
+</div></section>
+
+<!-- Form jual -->
+<section id="jual"><h2>Jual Kendaraanmu</h2>
+ <form class="glass" id="sell">
+  <label>Nama<input name="Nama" required minlength="3" autocomplete="name"></label>
+  <label>Nomor HP<input name="HP" type="tel" required pattern="(\+62|62|0)8[0-9]{7,11}" title="Contoh: 081234567890"></label>
+  <label>Jenis<select name="Jenis" required><option value="">Pilih</option><option>Mobil</option><option>Motor</option></select></label>
+  <label>Merek<input name="Merek" required></label>
+  <label>Tahun<input name="Tahun" type="number" min="1990" max="2027" required></label>
+  <label>Harga (Rp)<input name="Harga" type="number" min="1000000" required></label>
+  <button class="btn wabtn"><svg class="walogo" aria-hidden="true"><use href="#wa-ico"/></svg>Kirim lewat WhatsApp</button>
+ </form>
+</section>
+</main>
+<!-- Pengaturan: Simulasi Kredit, Katalog, dan Cara Beli tinggal di panel ini,
+     tidak lagi tampil di bawah halaman utama -->
+<div class="setpanel" id="setPanel" hidden role="dialog" aria-modal="true" aria-label="Pengaturan">
+ <div class="setpanel-head">
+  <div class="settabs" role="tablist" aria-label="Menu pengaturan">
+   <button type="button" role="tab" data-settab="kredit" aria-selected="false">Simulasi Kredit</button>
+   <button type="button" role="tab" data-settab="katalog" aria-selected="true" class="on">Katalog</button>
+   <button type="button" role="tab" data-settab="cara" aria-selected="false">Cara Beli</button>
+  </div>
+  <button class="sq setclose" id="setClose" type="button" aria-label="Tutup pengaturan" title="Tutup">✕</button>
+ </div>
+ <div class="setpane" data-setpane="kredit" role="tabpanel" aria-label="Simulasi kredit" hidden>
 <!-- Simulator kredit -->
 <section id="kredit" aria-label="Simulator kredit">
  <h2>Simulator kredit</h2>
@@ -184,7 +233,8 @@ input[type=range]{padding:0;background:none;accent-color:var(--ac);height:34px;c
   </div>
  </div>
 </section>
-
+ </div>
+ <div class="setpane" data-setpane="katalog" role="tabpanel" aria-label="Katalog kendaraan">
 <!-- Pencarian -->
 <section aria-label="Cari kendaraan">
  <div class="glass">
@@ -197,44 +247,19 @@ input[type=range]{padding:0;background:none;accent-color:var(--ac);height:34px;c
   </form>
  </div>
 </section>
-
 <!-- Katalog -->
 <section id="katalog">
  <h2>Katalog kendaraan</h2>
  <div class="tabs" id="ftabs"><button class="btn" data-t="">Semua</button><button class="btn" data-t="Mobil">Mobil</button><button class="btn" data-t="Motor">Motor</button></div>
  <div class="grid" id="list" aria-live="polite"></div>
 </section>
-
-<section><h2>Kenapa beli di sini</h2><div class="grid">
- <div class="glass"><h3>Unit terverifikasi</h3><p>Mesin dan surat diperiksa sebelum dipajang.</p></div>
- <div class="glass"><h3>Harga transparan</h3><p>Harga tertulis jelas, biaya tambahan diberi tahu di awal.</p></div>
- <div class="glass"><h3>Kredit mudah</h3><p>Dibantu pengajuan ke perusahaan pembiayaan.</p></div>
- <div class="glass"><h3>Garansi</h3><p>Garansi mesin sesuai syarat tiap unit.</p></div>
-</div></section>
-
+ </div>
+ <div class="setpane" data-setpane="cara" role="tabpanel" aria-label="Cara beli" hidden>
 <section id="cara"><h2>Cara beli</h2><ol class="grid" style="padding:0;list-style-position:inside">
  <li class="glass">Pilih unit di katalog</li><li class="glass">Tanya sales dan jadwalkan cek unit</li><li class="glass">Bayar tunai atau ajukan kredit</li><li class="glass">Terima unit beserta suratnya</li>
 </ol></section>
-
-<section><h2>Kata pembeli</h2><p><small>Contoh testimoni, ganti dengan ulasan asli.</small></p><div class="grid">
- <blockquote class="glass">“Unitnya sesuai foto, prosesnya cepat.”<br><b>Budi, Tembalang</b></blockquote>
- <blockquote class="glass">“Dibantu kredit sampai disetujui.”<br><b>Sari, Banyumanik</b></blockquote>
- <blockquote class="glass">“Motor lama saya laku dengan harga wajar.”<br><b>Andi, Pedurungan</b></blockquote>
-</div></section>
-
-<!-- Form jual -->
-<section id="jual"><h2>Jual Kendaraanmu</h2>
- <form class="glass" id="sell">
-  <label>Nama<input name="Nama" required minlength="3" autocomplete="name"></label>
-  <label>Nomor HP<input name="HP" type="tel" required pattern="(\+62|62|0)8[0-9]{7,11}" title="Contoh: 081234567890"></label>
-  <label>Jenis<select name="Jenis" required><option value="">Pilih</option><option>Mobil</option><option>Motor</option></select></label>
-  <label>Merek<input name="Merek" required></label>
-  <label>Tahun<input name="Tahun" type="number" min="1990" max="2027" required></label>
-  <label>Harga (Rp)<input name="Harga" type="number" min="1000000" required></label>
-  <button class="btn wabtn"><svg class="walogo" aria-hidden="true"><use href="#wa-ico"/></svg>Kirim lewat WhatsApp</button>
- </form>
-</section>
-</main>
+ </div>
+</div>
 <footer id="kontak">
  <p class="logo">Auto<b>Moto</b>Ku</p>
  <p>RCM6+4JH Langensari, Kabupaten Semarang, Jawa Tengah<br>WhatsApp: +62 812-3456-789<br>Email: halo@automotoku.example</p>
@@ -291,23 +316,64 @@ function render(){
 }
 function merek(){$('[name=merek]').innerHTML='<option value="">Semua merek</option>'+[...new Set(DATA.filter(d=>d[0]==stype).map(d=>d[1]))].map(m=>`<option>${m}</option>`).join('')}
 $('#stype').onclick=e=>{if(!e.target.dataset.t)return;stype=e.target.dataset.t;$$('#stype button').forEach(b=>b.setAttribute('aria-pressed',b==e.target));merek()};
-$('#search').onsubmit=e=>{e.preventDefault();const f=e.target;filter={t:stype,merek:f.merek.value,harga:f.harga.value,tahun:+f.tahun.value};render();$('#katalog').scrollIntoView()};
+$('#search').onsubmit=e=>{e.preventDefault();const f=e.target;filter={t:stype,merek:f.merek.value,harga:f.harga.value,tahun:+f.tahun.value};render();window.bukaPengaturan?.('katalog');$('#list').scrollIntoView({behavior:'smooth'})};
 const tab=t=>{filter={t,merek:'',harga:'',tahun:0};render()};
 $('#ftabs').onclick=e=>{if('t' in e.target.dataset)tab(e.target.dataset.t)};
 $$('[data-go]').forEach(a=>a.onclick=()=>tab(a.dataset.go));
 $('#list').onclick=e=>{
  const lihat=e.target.dataset.lihat;
- if(lihat!=null){window.pilihMobil?.(+lihat,true);return}
- const kr=e.target.dataset.kredit;if(kr!=null){setUnitKredit(+kr);$('#kredit').scrollIntoView({behavior:'smooth'});return}
+ if(lihat!=null){window.tutupPengaturan?.();window.pilihMobil?.(+lihat,true);return}
+ const kr=e.target.dataset.kredit;if(kr!=null){setUnitKredit(+kr);window.bukaPengaturan?.('kredit');return}
  const i=e.target.dataset.d;if(i==null)return;const [t,m,n,th,km,tr,h,,,warna,bb,pajak,status]=DATA[i];
  $('#dbody').innerHTML=`<h3>${m} ${n}</h3><p>Jenis: ${t}<br>Tahun: ${th??'Belum diisi'}<br>Jarak tempuh: ${km!=null?km.toLocaleString('id-ID')+' km':'Belum diisi'}<br>Transmisi: ${tr}<br>Warna: ${warna||'Belum diisi'}<br>Bahan bakar: ${bb||'Belum diisi'}<br>Pajak: ${pajak||'Belum diisi'}<br>Status: ${status||'Belum diisi'}<br>Harga: <b>${h!=null?rp(h):'Hubungi sales'}</b></p><div class="dbtns"><button class="btn ghost" data-lihat="${i}">Lihat 3D</button><button class="btn wabtn" data-booking="${i}"><svg class="walogo" aria-hidden="true"><use href="#wa-ico"/></svg>Jadwalkan Cek Unit</button></div>`;
  $('#dlg').showModal()};
-$('#dlg').onclick=e=>{const b=e.target.closest('[data-booking]');if(b){$('#dlg').close();window.bukaBooking?.(+b.dataset.booking);return}const i=e.target.dataset.lihat;if(i!=null){$('#dlg').close();window.pilihMobil?.(+i,true)}};
+$('#dlg').onclick=e=>{const b=e.target.closest('[data-booking]');if(b){$('#dlg').close();window.tutupPengaturan?.();window.bukaBooking?.(+b.dataset.booking);return}const i=e.target.dataset.lihat;if(i!=null){$('#dlg').close();window.tutupPengaturan?.();window.pilihMobil?.(+i,true)}};
 $('#sell').onsubmit=e=>{e.preventDefault();open(wa('Halo, saya mau jual kendaraan.\n'+[...new FormData(e.target)].map(([k,v])=>`${k}: ${v}`).join('\n')),'_blank')};
 $$('.wa-link').forEach(a=>{a.href=wa(a.dataset.msg);a.target='_blank';a.rel='noopener'});
 // ===== Dashboard =====
-const I={back:'M19 12H5m6-6-6 6 6 6',gear:'M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v3m0 12v3M3 12h3m12 0h3M6 6l2 2m8 8 2 2m0-12-2 2m-8 8-2 2',pin:'M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11zm0-9a2 2 0 100-4 2 2 0 000 4z',bolt:'M13 2 4 14h7l-1 8 9-12h-7z',car:'M4 17v-5l2-5h12l2 5v5zm0 0v3h3v-3m10 0v3h3v-3M4 12h16',search:'M11 4a7 7 0 100 14 7 7 0 000-14zm5 12 4 4',book:'M6 3h12v18l-6-4-6 4z',tag:'M3 3h8l10 10-8 8L3 11zm5 5h0',chat:'M4 5h16v11H9l-5 4z'};
+const I={back:'M19 12H5m6-6-6 6 6 6',gear:'M3 7h8m6 0h4M3 17h2m6 0h10M14 4.6a2.4 2.4 0 100 4.8 2.4 2.4 0 000-4.8zM8 14.6a2.4 2.4 0 100 4.8 2.4 2.4 0 000-4.8z',pin:'M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11zm0-9a2 2 0 100-4 2 2 0 000 4z',bolt:'M13 2 4 14h7l-1 8 9-12h-7z',car:'M4 17v-5l2-5h12l2 5v5zm0 0v3h3v-3m10 0v3h3v-3M4 12h16',search:'M11 4a7 7 0 100 14 7 7 0 000-14zm5 12 4 4',book:'M6 3h12v18l-6-4-6 4z',tag:'M3 3h8l10 10-8 8L3 11zm5 5h0',chat:'M4 5h16v11H9l-5 4z'};
 $$('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="${I[e.dataset.i]}"/></svg>`));
+// Panel Pengaturan: Simulasi Kredit, Katalog, Cara Beli hanya muncul di sini
+const setBtn=$('#setBtn'),setPanel=$('#setPanel'),setClose=$('#setClose');
+let setTabAktif='katalog';
+function pilihTabPengaturan(tab){
+ setTabAktif=tab;
+ $$('[data-settab]').forEach(b=>{const on=b.dataset.settab===tab;b.setAttribute('aria-selected',on);b.classList.toggle('on',on)});
+ $$('[data-setpane]').forEach(p=>p.hidden=p.dataset.setpane!==tab);
+}
+function bukaPengaturan(tab='katalog'){
+ const wasHidden=setPanel.hidden,tabBerubah=tab!==setTabAktif;
+ pilihTabPengaturan(tab);
+ setPanel.hidden=false;document.body.classList.add('panel-open');
+ if(wasHidden||tabBerubah)setPanel.scrollTop=0;
+ if(wasHidden)setClose.focus();
+}
+function tutupPengaturan(){
+ if(setPanel.hidden)return;
+ setPanel.hidden=true;document.body.classList.remove('panel-open');setBtn.focus();
+}
+window.bukaPengaturan=bukaPengaturan;window.tutupPengaturan=tutupPengaturan;
+setBtn.onclick=()=>bukaPengaturan(setTabAktif);
+setClose.onclick=tutupPengaturan;
+$$('[data-settab]').forEach(b=>b.onclick=()=>bukaPengaturan(b.dataset.settab));
+// Tautan lama ke #kredit/#katalog/#cara/#search (header, rel ikon) membuka panel di tab yang tepat
+const TAB_DARI_HASH={'#kredit':'kredit','#katalog':'katalog','#cara':'cara','#search':'katalog'};
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');if(!a)return;
+ const tab=TAB_DARI_HASH[a.getAttribute('href')];if(!tab)return;
+ e.preventDefault();bukaPengaturan(tab);
+});
+document.addEventListener('keydown',e=>{
+ if(setPanel.hidden||document.querySelector('dialog[open]'))return;
+ if(e.key==='Escape'){tutupPengaturan();return}
+ if(e.key!=='Tab')return;
+ const f=[...setPanel.querySelectorAll('button,a[href],input,select')].filter(el=>!el.disabled&&el.offsetParent!==null);
+ if(!f.length)return;
+ const first=f[0],last=f[f.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+if(TAB_DARI_HASH[location.hash])bukaPengaturan(TAB_DARI_HASH[location.hash]);
 const say=m=>open(wa(m),'_blank');
 // ===== Chat Chiyo AI (Cloudflare Worker + Gemini) =====
 const CHIYO_AI_URL='https://chiyo-ai.azister41.workers.dev';
