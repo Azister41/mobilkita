@@ -3,13 +3,29 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#cfd7df,#e8edf2 55%,#dce3ea);font-family:"Plus Jakarta Sans",system-ui,sans-serif}
 canvas{display:block;touch-action:none}
-#ui{position:fixed;bottom:14px;left:0;width:100%;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:0 10px;box-sizing:border-box}
-#ui button{height:38px;border-radius:20px;border:1px solid rgba(255,255,255,.7);box-shadow:0 2px 6px #0003;cursor:pointer;font:inherit;font-weight:700;font-size:13px}
-#ui .sw{width:38px;border-radius:50%;border:3px solid #fff;padding:0}
-#r,#d,#w{padding:0 16px;background:rgba(255,255,255,.55);color:#161616;backdrop-filter:blur(10px)}
-#r.on,#d.on,#w.on{background:#0b7d52;color:#fff}
+#kontrolBtn{position:fixed;left:14px;bottom:14px;z-index:20;background:rgba(18,22,30,.84);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);color:#eef1f6;border-radius:12px;padding:9px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+#panel{position:fixed;left:14px;bottom:62px;z-index:15;width:272px;max-width:calc(100vw - 28px);max-height:calc(100vh - 90px);overflow-y:auto;background:rgba(18,22,30,.84);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;color:#eef1f6;box-shadow:0 14px 40px rgba(0,0,0,.45);transition:transform .24s ease,opacity .24s ease}
+#panel.hidden{transform:translateY(115%);opacity:0;pointer-events:none}
+#panel .section{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.12)}
+#panel .section:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+#panel .section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#98a2b3;margin-bottom:9px}
+#swatches{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#swatches .sw{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.2);cursor:pointer;padding:0}
+#swatches .sw.active{border-color:#fff;box-shadow:0 0 0 2px #3b82f6}
+#panel .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#panel .ctrl-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#eef1f6;border-radius:10px;padding:8px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;text-align:center}
+#panel .ctrl-btn.on{background:#3b82f6;border-color:#3b82f6;color:#fff}
 </style></head><body>
-<div id="ui"><button id="r">Putar</button><button id="d">Buka Pintu</button><button id="w">Putar Roda</button></div>
+<button id="kontrolBtn" aria-expanded="false" aria-controls="panel">Kontrol</button>
+<aside id="panel" class="hidden" aria-label="Kontrol BYD Seal">
+ <div class="section"><div class="section-title">Warna Bodi</div><div id="swatches"></div></div>
+ <div class="section"><div class="section-title">Pintu &amp; Lampu</div><div class="grid-2">
+  <button class="ctrl-btn" id="d">Buka Pintu</button>
+  <button class="ctrl-btn" id="lamp">Lampu Depan: OFF</button>
+  <button class="ctrl-btn" id="w">Putar Roda</button>
+  <button class="ctrl-btn" id="ev">Hidupkan Motor Listrik</button>
+ </div></div>
+</aside>
 <script>
 /**
  * @license
@@ -1074,17 +1090,18 @@ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100),ctl=n
 const env=new THREE.Scene();env.background=new THREE.Color(0x8d98a3);
 for(const [x,y,z,w,h] of [[0,8,0,10,10],[8,3,0,3,6],[-8,3,2,3,6],[0,3,-9,12,2]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:0xffffff,side:2}));p.position.set(x,y,z);p.lookAt(0,0,0);env.add(p)}
 scene.environment=new THREE.PMREMGenerator(ren).fromScene(env,.03).texture;
-scene.add(new THREE.HemisphereLight(0xffffff,0x555c66,.35));const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(3,6,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-4;sun.shadow.camera.right=4;sun.shadow.camera.top=4;sun.shadow.camera.bottom=-4;sun.shadow.camera.near=1;sun.shadow.camera.far=20;sun.shadow.bias=-0.0005;scene.add(sun);
+const hemi=new THREE.HemisphereLight(0xffffff,0x555c66,.35);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(3,6,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-4;sun.shadow.camera.right=4;sun.shadow.camera.top=4;sun.shadow.camera.bottom=-4;sun.shadow.camera.near=1;sun.shadow.camera.far=20;sun.shadow.bias=-0.0005;scene.add(sun);
 let dirty=3;const paint=new THREE.MeshStandardMaterial({color:0x6f93ad,metalness:.55,roughness:.28,side:2});
 const mats={'255,175,0':0xf4f7ff,'0,255,200':0xf4f7ff,'185,255,0':0xb3121a,'255,60,0':0xb3121a};
 const doors=[],wheels=[];for(const sx of [1,-1])for(const wz of [-1.454,1.318]){const h=new THREE.Group();h.position.set(sx*.78,.32,wz);scene.add(h);wheels.push(h)}
 for(const sx of [1,-1])for(const hz of [-.92,.08]){const h=new THREE.Group();h.position.set(sx*.82,0,hz);scene.add(h);doors.push(h)}
-let mi=-1;for(const m of M){mi++;const g=new THREE.BufferGeometry(),[r,gr,b,a]=m.c,k=r+','+gr+','+b;
+let headMat=null;let mi=-1;for(const m of M){mi++;const g=new THREE.BufferGeometry(),[r,gr,b,a]=m.c,k=r+','+gr+','+b;
  g.setAttribute('position',new THREE.BufferAttribute(new Int16Array(B,m.p[0],m.p[1]),3));
  g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(B,m.n[0],m.n[1]),3,true));
  g.setIndex(new THREE.BufferAttribute(new Uint16Array(B,m.i[0],m.i[1]),1));
  let mat;if(k=='60,255,0'||k=='255,0,175')mat=paint;else{
   mat=new THREE.MeshStandardMaterial({color:new THREE.Color(k in mats?mats[k]:(r<<16|gr<<8|b)),roughness:.45,metalness:.15,side:2,transparent:a<255,opacity:a<255?Math.max(.35,a/255):1,depthWrite:a==255});
+   if(k=='0,255,200'){headMat=mat;mat.emissive=new THREE.Color(0xfff2cf);mat.emissiveIntensity=0}
   if(!(k in mats))mat.color.convertSRGBToLinear();
   if(m.t){g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(B,m.u[0],m.u[1]),2));let t;
    if(m.t.indexOf('nomer')===0){const pc=document.createElement('canvas');pc.width=512;pc.height=128;const px=pc.getContext('2d');px.fillStyle='#111';px.fillRect(0,0,512,128);px.strokeStyle='#fff';px.lineWidth=8;px.strokeRect(8,8,496,112);px.fillStyle='#fff';px.font='bold 72px Arial';px.textAlign='center';px.textBaseline='middle';px.fillText('XXXXX',256,68);t=new THREE.CanvasTexture(pc)}
@@ -1102,11 +1119,80 @@ let mi=-1;for(const m of M){mi++;const g=new THREE.BufferGeometry(),[r,gr,b,a]=m
 
 const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),q=x.createRadialGradient(64,64,10,64,64,64);q.addColorStop(0,'#000a');q.addColorStop(1,'#0000');x.fillStyle=q;x.fillRect(0,0,128,128);
 const sh=new THREE.Mesh(new THREE.PlaneGeometry(3.4,6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.material.opacity=.35;scene.add(sh);const ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.28}));ground.rotation.x=-Math.PI/2;ground.position.y=0.001;ground.receiveShadow=true;scene.add(ground);
+// ===== Lampu depan realistis: lensa menyala + kerucut sorot + cahaya di lantai =====
+const lampGroup=new THREE.Group();lampGroup.visible=false;scene.add(lampGroup);
+const beamMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+ uniforms:{uLevel:{value:0}},
+ vertexShader:'attribute float aT;varying vec3 vN;varying vec3 vW;varying float vT;void main(){vN=normal;vW=(modelMatrix*vec4(position,1.)).xyz;vT=aT;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'precision mediump float;varying vec3 vN;varying vec3 vW;varying float vT;uniform float uLevel;void main(){vec3 V=normalize(cameraPosition-vW);float edge=pow(abs(dot(normalize(vN),V)),1.35);float axial=pow(1.-vT,1.55)*.07+.008;gl_FragColor=vec4(vec3(1.,.93,.78),uLevel*axial*edge);}'});
+for(const sx of [-1,1]){
+ const SEG=26,RINGS=6,pos=[],nrm=[],tt=[],idx=[];
+ for(let rI=0;rI<RINGS;rI++){const t=rI/(RINGS-1),cx=sx*.62*(1+.13*t),cy=.62*(1-t)+.07*t,cz=-2.12-2.55*t,rx=.075+.62*Math.pow(t,1.12),ry=.055+.34*t;
+  for(let i=0;i<=SEG;i++){const a=i/SEG*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+   pos.push(cx+ca*rx,Math.max(cy+sa*ry,.015),cz);
+   const nl=Math.hypot(ca/rx,sa/ry,.22);nrm.push(ca/rx/nl,sa/ry/nl,.22/nl);tt.push(t)}}
+ for(let rI=0;rI<RINGS-1;rI++)for(let i=0;i<SEG;i++){const a=rI*(SEG+1)+i,b=a+SEG+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ const bg=new THREE.BufferGeometry();
+ bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ bg.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));
+ bg.setAttribute('aT',new THREE.Float32BufferAttribute(tt,1));
+ bg.setIndex(idx);
+ const cone=new THREE.Mesh(bg,beamMat);cone.frustumCulled=false;cone.renderOrder=6;lampGroup.add(cone);
+ const spot=new THREE.SpotLight(0xffe9bf,0,10,.62,.65,1.1);
+ spot.position.set(sx*.62,.62,-2.12);spot.target.position.set(sx*.72,0,-5.3);
+ lampGroup.add(spot);lampGroup.add(spot.target);cone.userData.spot=spot;
+}
+const poolCanvas=document.createElement('canvas');poolCanvas.width=poolCanvas.height=128;
+{const px=poolCanvas.getContext('2d'),gr=px.createRadialGradient(64,64,4,64,64,64);
+ gr.addColorStop(0,'rgba(255,244,214,.95)');gr.addColorStop(.45,'rgba(255,238,196,.55)');gr.addColorStop(1,'rgba(255,238,196,0)');
+ px.fillStyle=gr;px.fillRect(0,0,128,128)}
+const poolTex=new THREE.CanvasTexture(poolCanvas);const poolMats=[];
+for(const sx of [-1,1])for(const [pw,pl,pz,po] of [[1.9,3.7,-4.1,.26],[1.25,2.1,-3.7,.30]]){
+ const pm=new THREE.MeshBasicMaterial({map:poolTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+ pm.userData.max=po;poolMats.push(pm);
+ const pool=new THREE.Mesh(new THREE.PlaneGeometry(pw,pl),pm);
+ pool.rotation.x=-Math.PI/2;pool.position.set(sx*.68,.015,pz);pool.renderOrder=5;lampGroup.add(pool);
+}
+let lampOn=false,lampLevel=0;
+function applyLamp(){
+ lampGroup.visible=lampLevel>.004;
+ beamMat.uniforms.uLevel.value=lampLevel;
+ poolMats.forEach(m=>m.opacity=m.userData.max*lampLevel);
+ lampGroup.children.forEach(o=>{if(o.userData.spot)o.userData.spot.intensity=1.15*lampLevel});
+ if(headMat)headMat.emissiveIntensity=1.8*lampLevel;
+ sun.intensity=.8-.38*lampLevel;hemi.intensity=.35-.15*lampLevel;
+}
 ctl.target.set(0,.6,0);ctl.enableDamping=true;ctl.enablePan=false;ctl.maxPolarAngle=1.52;ctl.minDistance=3;ctl.maxDistance=30;
 function size(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();dirty=3}
 addEventListener('resize',size);size();const dist=9*Math.max(1,1.15/cam.aspect);cam.position.set(.62,.3,-.72).normalize().multiplyScalar(dist);
-for(const h of ['#6f93ad','#e9ecee','#14161a','#8b9096','#a3151d']){const b=document.createElement('button');b.className='sw';b.title='Warna bodi';b.style.background=h;b.onclick=()=>{paint.color.set(h).convertSRGBToLinear();dirty=3};ui.appendChild(b)}
-paint.color.convertSRGBToLinear();function setAuto(v){ctl.autoRotate=v;r.classList.toggle('on',v);parent.postMessage({auto:v},'*')}r.onclick=()=>setAuto(!ctl.autoRotate);
+for(const [h,nama] of [['#6f93ad','Biru Baja'],['#e9ecee','Putih'],['#14161a','Hitam'],['#8b9096','Abu'],['#a3151d','Merah']]){const b=document.createElement('button');b.className='sw'+(h==='#6f93ad'?' active':'');b.title='Warna bodi: '+nama;b.setAttribute('aria-label','Warna bodi '+nama);b.style.background=h;b.onclick=()=>{document.querySelectorAll('#swatches .sw').forEach(x=>x.classList.remove('active'));b.classList.add('active');paint.color.set(h).convertSRGBToLinear();dirty=3};swatches.appendChild(b)}
+paint.color.convertSRGBToLinear();function setAuto(v){ctl.autoRotate=v;parent.postMessage({auto:v},'*')}
+kontrolBtn.onclick=()=>{const buka=panel.classList.toggle('hidden')===false;kontrolBtn.setAttribute('aria-expanded',String(buka))};
+lamp.onclick=()=>{lampOn=!lampOn;lamp.textContent=lampOn?'Lampu Depan: ON':'Lampu Depan: OFF';lamp.classList.toggle('on',lampOn);
+ document.body.style.background=lampOn?'linear-gradient(#2b3444,#46536a 55%,#333f52)':'';dirty=3};
+// BYD Seal mobil listrik: dengung motor sangat pelan, hanya dari klik pengguna.
+let evCtx=null,evNodes=null,evOn=false;
+function stopEv(fade=.5){if(!evNodes)return;const t=evCtx.currentTime,nodes=evNodes;evNodes=null;evOn=false;
+ ev.textContent='Hidupkan Motor Listrik';ev.classList.remove('on');
+ nodes.gain.gain.cancelScheduledValues(t);nodes.gain.gain.setValueAtTime(nodes.gain.gain.value,t);
+ nodes.gain.gain.linearRampToValueAtTime(0,t+fade);nodes.oscs.forEach(o=>{try{o.stop(t+fade+.05)}catch(e){}})}
+ev.onclick=async()=>{
+ if(evOn){stopEv();return}
+ try{
+  if(!evCtx)evCtx=new (window.AudioContext||window.webkitAudioContext)();
+  await evCtx.resume();
+  const t=evCtx.currentTime,gain=evCtx.createGain();gain.gain.value=0;
+  const filt=evCtx.createBiquadFilter();filt.type='lowpass';filt.frequency.value=650;
+  gain.connect(filt);filt.connect(evCtx.destination);
+  const oscs=[[82,.011],[164,.0055],[246,.0022]].map(([f,v])=>{
+   const o=evCtx.createOscillator(),og=evCtx.createGain();
+   o.type='sine';o.frequency.setValueAtTime(f*.66,t);o.frequency.exponentialRampToValueAtTime(f,t+1.1);
+   og.gain.value=v;o.connect(og);og.connect(gain);o.start(t);return o});
+  gain.gain.linearRampToValueAtTime(1,t+.9);
+  evNodes={gain,oscs};evOn=true;ev.textContent='Matikan Motor Listrik';ev.classList.add('on');
+ }catch(err){console.error('Dengung motor listrik gagal:',err)}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopEv(.25)});
 let doorOpen=false,doorT=0,wheelOn=false,wheelSpeed=0;w.onclick=()=>{wheelOn=!wheelOn;w.textContent=wheelOn?'Stop Roda':'Putar Roda';w.classList.toggle('on',wheelOn)};d.onclick=()=>{doorOpen=!doorOpen;d.textContent=doorOpen?'Tutup Pintu':'Buka Pintu';d.classList.toggle('on',doorOpen)};
 
 // ===== Sales (Chiyo/Chisa): hanya yang dipilih dimuat & dirender =====
@@ -1166,6 +1252,7 @@ function takeSnap(){
  const npcVis=salesGroup?salesGroup.visible:true;
  try{
   ctl.autoRotate=false;if(salesGroup)salesGroup.visible=false;
+  const lampVis=lampGroup.visible;lampGroup.visible=false;if(headMat)headMat.emissiveIntensity=0;
   const bgc=document.createElement('canvas');bgc.width=16;bgc.height=256;
   const bx=bgc.getContext('2d'),gr=bx.createLinearGradient(0,0,0,256);
   gr.addColorStop(0,'#c7d1de');gr.addColorStop(1,'#a8b5c4');bx.fillStyle=gr;bx.fillRect(0,0,16,256);
@@ -1175,12 +1262,14 @@ function takeSnap(){
   ren.shadowMap.needsUpdate=true;ren.render(scene,cam);
   parent.postMessage({snap:ren.domElement.toDataURL('image/jpeg',.88),car:'byd'},'*');
  }catch(err){console.error('Foto katalog BYD gagal:',err)}
- scene.background=null;if(salesGroup)salesGroup.visible=npcVis;
+ scene.background=null;if(salesGroup)salesGroup.visible=npcVis;lampGroup.visible=lampVis;applyLamp();
  ctl.autoRotate=wasAuto;ctl.target.copy(ct);cam.position.copy(cp);
  ren.setSize(cw,ch);cam.aspect=cw/ch;cam.updateProjectionMatrix();dirty=3;ren.shadowMap.needsUpdate=true;
 }
 setTimeout(takeSnap,600);
 
-let lastRender=0,renderMs=0;(function loop(now){requestAnimationFrame(loop);if(now-lastRender<Math.max(33,renderMs))return;if(window.__npc){const t=performance.now()/1000;__npc.position.y=0;windU.value=t;headU.value=windScale*.09*Math.sin(t*1.05);__npc.rotation.y=(__npc.userData.baseRot??-0.55)+Math.sin(t*0.7)*0.06;dirty=Math.max(dirty,1)}wheelSpeed+=((wheelOn?.35:0)-wheelSpeed)*.04;if(wheelSpeed>.001){wheels.forEach(h=>h.rotation.x-=wheelSpeed);dirty=3}const target=doorOpen?1:0;if(doorT!==target){doorT=Math.max(0,Math.min(1,doorT+(target>doorT?.025:-.025)));const e=doorT*doorT*(3-2*doorT),ang=e*0.96;doors.forEach((h,i)=>h.rotation.y=(i<2?1:-1)*ang);dirty=3}if(ctl.update()||dirty>0){if(doorT!==target||wheelSpeed>.001)ren.shadowMap.needsUpdate=true;const t0=performance.now();ren.render(scene,cam);renderMs=performance.now()-t0;lastRender=now;dirty--}})();
+let lastRender=0,renderMs=0;(function loop(now){requestAnimationFrame(loop);
+ const lampTarget=lampOn?1:0;
+ if(lampLevel!==lampTarget){lampLevel=Math.max(0,Math.min(1,lampLevel+(lampTarget>lampLevel?.045:-.045)));applyLamp();dirty=3}if(now-lastRender<Math.max(33,renderMs))return;if(window.__npc){const t=performance.now()/1000;__npc.position.y=0;windU.value=t;headU.value=windScale*.09*Math.sin(t*1.05);__npc.rotation.y=(__npc.userData.baseRot??-0.55)+Math.sin(t*0.7)*0.06;dirty=Math.max(dirty,1)}wheelSpeed+=((wheelOn?.35:0)-wheelSpeed)*.04;if(wheelSpeed>.001){wheels.forEach(h=>h.rotation.x-=wheelSpeed);dirty=3}const target=doorOpen?1:0;if(doorT!==target){doorT=Math.max(0,Math.min(1,doorT+(target>doorT?.025:-.025)));const e=doorT*doorT*(3-2*doorT),ang=e*0.96;doors.forEach((h,i)=>h.rotation.y=(i<2?1:-1)*ang);dirty=3}if(ctl.update()||dirty>0){if(doorT!==target||wheelSpeed>.001)ren.shadowMap.needsUpdate=true;const t0=performance.now();ren.render(scene,cam);renderMs=performance.now()-t0;lastRender=now;dirty--}})();
 </script>
 </body></html>
